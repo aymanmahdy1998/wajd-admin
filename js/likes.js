@@ -77,9 +77,29 @@ async function wajdInitializeLikes() {
   let count = 0;
   let interactionRevision = 0;
 
+  // A signed-in reader gets their own notice with their name (one per article, so a re-like
+  // refreshes it). Returns false when that isn't possible, so the unnamed notice is used.
+  async function wajdPublishNamedLikeNotification() {
+    try {
+      const profile = await getDoc(doc(db, 'profiles', user.uid));
+      const actorName = profile.exists() ? String(profile.data().displayName || '') : '';
+      if (!actorName) return false;
+      await setDoc(doc(db, 'adminNotifications', 'like_' + postId + '_' + user.uid), {
+        type:'like', articleId:postId, commentScope:'', articleUrl:postUrl, articleTitle:postTitle,
+        commentId:'', actorAnonymous:false, actorName, preview:'',
+        count:1, createdAt:serverTimestamp(), updatedAt:serverTimestamp(), read:false
+      });
+      return true;
+    } catch (error) {
+      console.warn('Wajd named like notification:', error);
+      return false;
+    }
+  }
+
   async function wajdPublishLikeNotification(nextCount) {
     const userEmail = String(user.email || ((user.providerData || []).find(item => item && item.providerId === 'google.com') || {}).email || '').toLowerCase();
     if (wajdIsAdminEmail(userEmail)) return;
+    if (!user.isAnonymous && await wajdPublishNamedLikeNotification()) return;
     const existing = await getDoc(likeNotificationRef);
     if (existing.exists()) {
       await setDoc(likeNotificationRef, { count:nextCount, updatedAt:serverTimestamp(), read:false }, { merge:true });
@@ -160,7 +180,11 @@ async function wajdInitializeLikes() {
         if (!user.isAnonymous) setDoc(likeIndexRef, { createdAt:serverTimestamp() }).catch(() => {});
         wajdPublishLikeNotification(count).catch(error => console.warn('Wajd like notification:', error));
       } else {
-        if (!user.isAnonymous) deleteDoc(likeIndexRef).catch(() => {});
+        if (!user.isAnonymous) {
+          deleteDoc(likeIndexRef).catch(() => {});
+          // Taking the like back removes the notice that names this reader.
+          deleteDoc(doc(db, 'adminNotifications', 'like_' + postId + '_' + user.uid)).catch(() => {});
+        }
       }
     } catch (error) {
       console.error('Wajd likes:', error);

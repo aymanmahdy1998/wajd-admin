@@ -1048,6 +1048,8 @@ function wajdNotificationsMessage(data) {
   if (data.type === 'commentHeart') return { title:data.actorAnonymous ? 'أعجب أحد القراء بتعليقك' : ((data.actorName || 'أيمن المهدي') + ' أعجب بتعليقك'), detail:title };
   const actor = data.actorAnonymous ? 'قارئ مجهول' : (data.actorName || 'قارئ وَجْد');
   if (data.type === 'like') {
+    // Named notices come from signed-in readers; the unnamed one gathers everyone else.
+    if (!data.actorAnonymous && data.actorName) return { title:data.actorName + ' أعجب بمقالك', detail:title };
     const count = Math.max(1, Number(data.count) || 1);
     return { title: count === 1 ? 'أُعجب قارئ بمقالك' : 'أُعجب ' + wajdSavedArabicNumber.format(count) + ' قرّاء بمقالك', detail:title };
   }
