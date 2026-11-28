@@ -1048,8 +1048,6 @@ function wajdNotificationsMessage(data) {
   if (data.type === 'commentHeart') return { title:data.actorAnonymous ? 'أعجب أحد القراء بتعليقك' : ((data.actorName || 'أيمن المهدي') + ' أعجب بتعليقك'), detail:title };
   const actor = data.actorAnonymous ? 'قارئ مجهول' : (data.actorName || 'قارئ وَجْد');
   if (data.type === 'like') {
-    // Named notices come from signed-in readers; the unnamed one gathers everyone else.
-    if (!data.actorAnonymous && data.actorName) return { title:data.actorName + ' أعجب بمقالك', detail:title };
     const count = Math.max(1, Number(data.count) || 1);
     return { title: count === 1 ? 'أُعجب قارئ بمقالك' : 'أُعجب ' + wajdSavedArabicNumber.format(count) + ' قرّاء بمقالك', detail:title };
   }
@@ -1069,6 +1067,64 @@ async function wajdNotificationMarkRead(entry) {
   catch (error) { console.error('Wajd notification read:', error); }
 }
 
+/* Who liked: the owner may read an article's likes and readers' profiles, so the names are
+   looked up here instead of being written by the reader's browser. Only while the list is open,
+   only for the newest like notices, and cached to keep Firestore reads low. */
+const WAJD_LIKE_NAMES_CACHE_KEY = 'wajd-like-names-v1';
+const WAJD_LIKE_NAMES_TTL = 6 * 60 * 60 * 1000;
+const WAJD_LIKE_NAMES_NOTICES = 15;
+const wajdLikeNamesPending = new Set();
+
+function wajdLikeNamesCache() {
+  try { return JSON.parse(localStorage.getItem(WAJD_LIKE_NAMES_CACHE_KEY) || '{}') || {}; }
+  catch (error) { return {}; }
+}
+
+async function wajdLikeNamesLoad(articleId) {
+  const [article, likes] = await Promise.all([
+    getDoc(doc(wajdSavedDb, 'articles', articleId)),
+    getDocs(query(collection(wajdSavedDb, 'articles', articleId, 'likes'), orderBy('createdAt', 'desc'), limit(10)))
+  ]);
+  const ownerId = wajdSavedUser ? wajdSavedUser.uid : '';
+  const ownerLiked = likes.docs.some(item => item.id === ownerId);
+  const profiles = await Promise.all(likes.docs.filter(item => item.id !== ownerId).map(item => getDoc(doc(wajdSavedDb, 'profiles', item.id))));
+  const names = profiles.map(item => item.exists() ? String(item.data().displayName || '').trim() : '').filter(Boolean);
+  const total = (article.exists() ? Math.max(0, Number(article.data().likeCount) || 0) : 0) - (ownerLiked ? 1 : 0);
+  return { names:names.slice(0, 3), total:Math.max(total, names.length), savedAt:Date.now() };
+}
+
+// Newest known names first; everyone else (anonymous or older) is counted. No verb agreement needed.
+function wajdLikeNamesTitle(info) {
+  if (!info || !info.names.length) return '';
+  const others = info.total - info.names.length;
+  const parts = info.names.slice();
+  if (others === 1) parts.push('قارئ آخر');
+  else if (others === 2) parts.push('قارئان آخران');
+  else if (others > 2) parts.push(wajdSavedArabicNumber.format(others) + (others <= 10 ? ' آخرين' : ' قارئًا آخر'));
+  return 'أعجب بمقالك: ' + parts.join(' و');
+}
+
+function wajdLikeNamesApply(data, titleNode) {
+  const articleId = String(data.articleId || '');
+  if (!/^\d+$/.test(articleId)) return;
+  const key = articleId + ':' + wajdNotificationTime(data.updatedAt || data.createdAt);
+  const cached = wajdLikeNamesCache()[key];
+  if (cached && Date.now() - cached.savedAt < WAJD_LIKE_NAMES_TTL) {
+    titleNode.textContent = wajdLikeNamesTitle(cached) || titleNode.textContent;
+    return;
+  }
+  if (!wajdNotificationsOverlay || !wajdNotificationsOverlay.classList.contains('is-open') || wajdLikeNamesPending.has(key)) return;
+  wajdLikeNamesPending.add(key);
+  wajdLikeNamesLoad(articleId).then(info => {
+    const all = wajdLikeNamesCache();
+    all[key] = info;
+    const kept = Object.entries(all).sort((a, b) => b[1].savedAt - a[1].savedAt).slice(0, 40);
+    try { localStorage.setItem(WAJD_LIKE_NAMES_CACHE_KEY, JSON.stringify(Object.fromEntries(kept))); } catch (error) {}
+    wajdLikeNamesPending.delete(key);
+    wajdNotificationsRender();
+  }).catch(error => console.warn('Wajd liker names:', error));
+}
+
 function wajdNotificationsRender() {
   if (!wajdNotificationsList) return;
   const entries = Array.from(wajdNotificationEntries.values()).sort((a, b) => wajdNotificationTime(b.data.updatedAt || b.data.createdAt) - wajdNotificationTime(a.data.updatedAt || a.data.createdAt)).slice(0, 80);
@@ -1085,6 +1141,8 @@ function wajdNotificationsRender() {
   }
   if (!entries.length) { wajdNotificationsSetEmpty('لا توجد إشعارات بعد.<br/>ستظهر هنا التعليقات والردود والإعجابات الجديدة.'); return; }
   const fragment = document.createDocumentFragment();
+  const showLikers = wajdIsAdmin(wajdSavedUser);
+  let likeNotices = 0;
   entries.forEach(entry => {
     const data = entry.data;
     const message = wajdNotificationsMessage(data);
@@ -1095,6 +1153,7 @@ function wajdNotificationsRender() {
     link.querySelector('strong').textContent = message.title;
     link.querySelector('p').textContent = message.detail;
     link.querySelector('time').textContent = wajdNotificationDate(data.updatedAt || data.createdAt);
+    if (showLikers && data.type === 'like' && likeNotices++ < WAJD_LIKE_NAMES_NOTICES) wajdLikeNamesApply(data, link.querySelector('strong'));
     link.addEventListener('click', async event => {
       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
@@ -1278,6 +1337,7 @@ function wajdNotificationsOpenModal() {
   wajdNotificationsOverlay.setAttribute('aria-hidden', 'false');
   wajdNotificationsOpen.setAttribute('aria-expanded', 'true');
   document.body.classList.add('wajd-modal-open');
+  wajdNotificationsRender();
   wajdNotificationsClose.focus();
 }
 

@@ -224,8 +224,6 @@ async function wajdReaderRemoveArticleInteractions(userId,likeIndex,viewIndex,ar
 
   const jobs=[...Array.from(likeIds,id=>['likes',id]),...Array.from(viewIds,id=>['views',id])];
   for(const jobChunk of wajdReaderChunks(jobs,12))await Promise.all(jobChunk.map(([kind,id])=>remove(kind,id)));
-  // Like notices carry the reader's name, so erasing the account removes them too.
-  for(const idChunk of wajdReaderChunks(Array.from(likeIds),12))await Promise.all(idChunk.map(id=>deleteDoc(doc(wajdReaderDb,'adminNotifications','like_'+id+'_'+userId)).catch(error=>console.warn('Wajd like notice cleanup:',error))));
 }
 
 async function wajdReaderAnonymizeComments(snapshot){
