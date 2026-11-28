@@ -1097,11 +1097,11 @@ async function wajdLikeNamesLoad(articleId) {
 function wajdLikeNamesTitle(info) {
   if (!info || !info.names.length) return '';
   const others = info.total - info.names.length;
-  const parts = info.names.slice();
-  if (others === 1) parts.push('قارئ آخر');
-  else if (others === 2) parts.push('قارئان آخران');
-  else if (others > 2) parts.push(wajdSavedArabicNumber.format(others) + (others <= 10 ? ' آخرين' : ' قارئًا آخر'));
-  return 'أعجب بمقالك: ' + parts.join(' و');
+  // Each name is isolated so Latin and Arabic names don't reorder each other.
+  const names = info.names.map(name => '\u2068' + name + '\u2069').join('، ');
+  const rest = others <= 0 ? '' : others === 1 ? ' وقارئ آخر' : others === 2 ? ' وقارئان آخران'
+    : ' و' + wajdSavedArabicNumber.format(others) + (others <= 10 ? ' قرّاء آخرين' : ' قارئًا آخر');
+  return 'أعجب بمقالك: ' + names + rest;
 }
 
 function wajdLikeNamesApply(data, titleNode) {
