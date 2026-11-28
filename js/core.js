@@ -2728,6 +2728,12 @@ function wajdAccountRender(user) {
   if (wajdAccountLogin) wajdAccountLogin.disabled = false;
   if (wajdAccountLogout) wajdAccountLogout.disabled = false;
   if (wajdAdminOpen) wajdAdminOpen.classList.toggle('is-visible', wajdIsAdmin(user));
+  // «من أعجب بالمقال» is downloaded only for the owner.
+  if (wajdIsAdmin(user) && wajdArticlePanel) {
+    import('./likers.js').then(module => module.wajdLikersSetup({
+      panel:wajdArticlePanel, db:() => wajdSavedDb, ownerId:() => (wajdSavedUser ? wajdSavedUser.uid : ''), avatarFor:wajdAccountFallbackAvatar
+    })).catch(error => console.warn('Wajd likers module:', error));
+  }
   if (wajdNotificationsOpen) {
     wajdNotificationsOpen.classList.toggle('is-visible', googleUser);
     if (wajdNotificationsOpen.parentElement) wajdNotificationsOpen.parentElement.classList.remove('has-cached-google');
