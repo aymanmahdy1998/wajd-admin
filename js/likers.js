@@ -109,6 +109,29 @@ export function wajdLikersSetup({ panel, db, ownerId, avatarFor }) {
     }
   }
 
+  // A browser tab left open can send an outdated sign-in token: renew it and try once more.
+  async function loadWithRetry() {
+    try { return await load(); }
+    catch (error) {
+      if (!/permission-denied|unauthenticated/i.test(String(error && (error.code || error.message) || ''))) throw error;
+      const { auth } = await window.wajdEnsureFirebaseCore();
+      if (!auth.currentUser) throw error;
+      await auth.currentUser.getIdToken(true);
+      return load();
+    }
+  }
+
+  // Short cause for a screenshot: the error code and which identity Firebase is using right now.
+  async function cause(error) {
+    let who = 'غير معروف';
+    try {
+      const { auth } = await window.wajdEnsureFirebaseCore();
+      const user = auth.currentUser;
+      who = !user ? 'غير مسجّل' : user.isAnonymous ? 'زائر مجهول' : user.uid === ownerId() ? 'حسابك' : 'حساب آخر';
+    } catch (ignored) {}
+    return String((error && (error.code || error.name)) || 'unknown').slice(0, 40) + ' · ' + who;
+  }
+
   let loading = false;
   open.addEventListener('click', async () => {
     dialog.showModal();
@@ -117,11 +140,11 @@ export function wajdLikersSetup({ panel, db, ownerId, avatarFor }) {
     title.textContent = 'المعجبون';
     body.textContent = '';
     body.appendChild(make('p', 'wajd-likers-note', 'جارٍ التحميل…'));
-    try { render(await load()); }
+    try { render(await loadWithRetry()); }
     catch (error) {
       console.warn('Wajd likers:', error);
       body.textContent = '';
-      body.appendChild(make('p', 'wajd-likers-note', 'تعذّر تحميل القائمة الآن، حاول مرة أخرى.'));
+      body.appendChild(make('p', 'wajd-likers-note', 'تعذّر تحميل القائمة الآن، حدّث الصفحة وحاول مرة أخرى. (' + await cause(error) + ')'));
     }
     finally { loading = false; }
   });
