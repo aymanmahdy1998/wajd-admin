@@ -4,7 +4,7 @@ const { collection, deleteDoc, doc, getDoc, getDocs, runTransaction, serverTimes
 const wajdArabicNumber = new Intl.NumberFormat('ar-EG');
 let wajdToastTimer;
 
-function wajdShowLikeToast(message, sad) {
+function wajdShowLikeToast(message, sad, duration = 2800) {
   let toast = document.getElementById('wajd-like-toast');
   if (!toast) {
     toast = document.createElement('div');
@@ -20,7 +20,7 @@ function wajdShowLikeToast(message, sad) {
   toast.classList.toggle('is-sad', Boolean(sad));
   toast.classList.add('is-visible');
   clearTimeout(wajdToastTimer);
-  wajdToastTimer = setTimeout(() => toast.classList.remove('is-visible'), 2800);
+  wajdToastTimer = setTimeout(() => toast.classList.remove('is-visible'), duration);
 }
 
 function wajdRenderLike(button, countNode, statusNode, liked, count) {
@@ -194,7 +194,10 @@ async function wajdInitializeLikes() {
         liked = freshLike.exists();
         wajdRenderLike(button, countNode, statusNode, liked, count);
       } catch (syncError) {}
-      wajdShowLikeToast(window.wajdIsQuotaError && window.wajdIsQuotaError(error) ? 'الإعجاب متوقف مؤقتًا بسبب امتلاء حصة قاعدة البيانات' : 'تعذّر تحديث الإعجاب الآن، حاول مرة أخرى', true);
+      // The short code lets a reader's screenshot tell us what actually failed.
+      const errorCode = String((error && (error.code || error.name)) || 'unknown').slice(0, 40);
+      const kind = user && user.isAnonymous ? 'زائر' : 'حساب';
+      wajdShowLikeToast(window.wajdIsQuotaError && window.wajdIsQuotaError(error) ? 'الإعجاب متوقف مؤقتًا بسبب امتلاء حصة قاعدة البيانات' : 'تعذّر تحديث الإعجاب الآن، حاول مرة أخرى (' + kind + ': ' + errorCode + ')', true, 9000);
     } finally {
       button.setAttribute('aria-busy', 'false');
       button.disabled = false;
