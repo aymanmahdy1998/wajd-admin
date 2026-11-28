@@ -172,13 +172,29 @@ function wajdCreateAuth(app) {
   } catch (error) { return getAuth(app); }
 }
 
+/* App Check is off until the theme's wajd-app-check-site-key meta holds a reCAPTCHA Enterprise
+   site key. A failure here never blocks the blog; keep Firebase enforcement off until its
+   metrics show real readers passing. */
+async function wajdStartAppCheck(app) {
+  const meta = document.querySelector('meta[name="wajd-app-check-site-key"]');
+  const siteKey = String(meta && meta.getAttribute('content') || '').trim();
+  if (!siteKey) return;
+  try {
+    const { initializeAppCheck, ReCaptchaEnterpriseProvider } = await import('https://www.gstatic.com/firebasejs/12.17.0/firebase-app-check.js');
+    initializeAppCheck(app, { provider:new ReCaptchaEnterpriseProvider(siteKey), isTokenAutoRefreshEnabled:true });
+  } catch (error) { console.warn('Wajd App Check:', error); }
+}
+
 function wajdEnsureFirebaseCore() {
   if (window.wajdFirebaseCorePromise) return window.wajdFirebaseCorePromise;
   const app = getApps().length ? getApp() : initializeApp(wajdSavedFirebaseConfig);
+  const appCheckStarted = wajdStartAppCheck(app);
   const auth = wajdCreateAuth(app);
   const db = getFirestore(app);
   if (!window.wajdFirebaseUserPromise) {
     window.wajdFirebaseUserPromise = (async () => {
+      // Started first so later database requests carry its token (instant while no key is set).
+      await appCheckStarted;
       if (typeof auth.authStateReady === 'function') await auth.authStateReady();
       if (auth.currentUser) {
         const currentUser = auth.currentUser;
