@@ -2,9 +2,9 @@
    and the Firestore rules allow only the owner to list likes and read other profiles.
    Nothing is read until the list is opened. */
 const WAJD_LIKERS_CSS = `
-.wajd-likers-bar{display:flex;justify-content:center;padding:10px 12px 0}
+.wajd-likers-bar{order:1;display:flex;justify-content:center;padding:10px 12px 0}
 .wajd-likers-open{border:0;background:none;color:var(--wajd-accent);font:700 14px Tajawal,sans-serif;cursor:pointer;padding:8px 12px;border-radius:999px;text-decoration:underline;text-underline-offset:4px}
-.wajd-likers-dialog{width:min(440px,calc(100vw - 28px));max-height:min(620px,calc(100vh - 40px));padding:0;border:1px solid var(--wajd-line);border-radius:18px;background:var(--wajd-paper);color:var(--wajd-ink);font-family:Tajawal,sans-serif;direction:rtl;overflow:hidden}
+.wajd-likers-dialog{position:fixed;inset:0;margin:auto;height:fit-content;width:min(440px,calc(100vw - 28px));max-height:min(620px,calc(100vh - 40px));padding:0;border:1px solid var(--wajd-line);border-radius:18px;background:var(--wajd-paper);color:var(--wajd-ink);font-family:Tajawal,sans-serif;direction:rtl;overflow:hidden}
 .wajd-likers-dialog[open]{display:flex;flex-direction:column}
 .wajd-likers-dialog::backdrop{background:rgba(0,0,0,.5)}
 .wajd-likers-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;border-bottom:1px solid var(--wajd-line)}
@@ -105,7 +105,7 @@ export function wajdLikersSetup({ panel, db, ownerId, avatarFor }) {
     body.appendChild(list);
     if (unnamed) {
       const label = unnamed === 1 ? 'إعجاب واحد' : unnamed === 2 ? 'إعجابان' : number.format(unnamed) + (unnamed <= 10 ? ' إعجابات' : ' إعجابًا');
-      body.appendChild(make('p', 'wajd-likers-note', (known.length ? 'وأيضًا ' : '') + label + ' من قرّاء بلا اسم (دخلوا دون حساب).'));
+      body.appendChild(make('p', 'wajd-likers-note', (known.length ? 'وأيضًا ' : '') + label + ' من قرّاء بلا اسم (غالبًا دخلوا دون حساب).'));
     }
   }
 
