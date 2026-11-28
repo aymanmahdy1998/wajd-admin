@@ -141,7 +141,7 @@ const wajdCurrentEarlyEntry = wajdEarlyCaptureEntry();
 /* WAJD recovery: keep Firebase on the proven v102 loading path. Critical reader
    actions must never wait for an idle/interaction gate or an optional App Check import. */
 import { initializeApp, getApp, getApps } from 'https://www.gstatic.com/firebasejs/12.17.0/firebase-app.js';
-import { browserLocalPersistence, deleteUser, getAuth, GoogleAuthProvider, onAuthStateChanged, reauthenticateWithPopup, setPersistence, signInAnonymously, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js';
+import { browserLocalPersistence, browserPopupRedirectResolver, deleteUser, getAuth, GoogleAuthProvider, indexedDBLocalPersistence, initializeAuth, onAuthStateChanged, reauthenticateWithPopup, setPersistence, signInAnonymously, signInWithPopup, signOut } from 'https://www.gstatic.com/firebasejs/12.17.0/firebase-auth.js';
 import { collection, collectionGroup, deleteDoc, doc, enableNetwork, getCountFromServer, getDoc, getDocFromServer, getDocs, getFirestore, increment, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, startAfter, updateDoc, waitForPendingWrites, where, writeBatch } from 'https://www.gstatic.com/firebasejs/12.17.0/firebase-firestore.js';
 
 const wajdSavedFirebaseConfig = {
@@ -159,14 +159,26 @@ window.wajdFirebaseModulesPromise = Promise.resolve({
   collection, collectionGroup, deleteDoc, doc, enableNetwork, getCountFromServer, getDoc, getDocFromServer, getDocs, getFirestore, increment, limit, onSnapshot, orderBy, query, runTransaction, serverTimestamp, setDoc, startAfter, updateDoc, waitForPendingWrites, where, writeBatch
 });
 
+// The session's storage is chosen once, here. Calling setPersistence after getAuth() moved the
+// session between stores on every page load, and other open tabs briefly saw "signed out"
+// (requests in that gap were rejected: likes and owner lists failing at random).
+// IndexedDB is listed second only so an old session stored there is still found.
+function wajdCreateAuth(app) {
+  try {
+    return initializeAuth(app, {
+      persistence:[browserLocalPersistence, indexedDBLocalPersistence],
+      popupRedirectResolver:browserPopupRedirectResolver
+    });
+  } catch (error) { return getAuth(app); }
+}
+
 function wajdEnsureFirebaseCore() {
   if (window.wajdFirebaseCorePromise) return window.wajdFirebaseCorePromise;
   const app = getApps().length ? getApp() : initializeApp(wajdSavedFirebaseConfig);
-  const auth = getAuth(app);
+  const auth = wajdCreateAuth(app);
   const db = getFirestore(app);
   if (!window.wajdFirebaseUserPromise) {
     window.wajdFirebaseUserPromise = (async () => {
-      await setPersistence(auth, browserLocalPersistence);
       if (typeof auth.authStateReady === 'function') await auth.authStateReady();
       if (auth.currentUser) {
         const currentUser = auth.currentUser;
