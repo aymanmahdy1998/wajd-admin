@@ -79,11 +79,15 @@ async function wajdInitializeLikes() {
 
   // A signed-in reader gets their own notice with their name (one per article, so a re-like
   // refreshes it). Returns false when that isn't possible, so the unnamed notice is used.
+  let namedNoticeProblem = '';
   async function wajdPublishNamedLikeNotification() {
+    let step = 'profile';
+    namedNoticeProblem = '';
     try {
       const profile = await getDoc(doc(db, 'profiles', user.uid));
       const actorName = profile.exists() ? String(profile.data().displayName || '') : '';
-      if (!actorName) return false;
+      if (!actorName) { namedNoticeProblem = 'profile-missing'; return false; }
+      step = 'notice';
       await setDoc(doc(db, 'adminNotifications', 'like_' + postId + '_' + user.uid), {
         type:'like', articleId:postId, commentScope:'', articleUrl:postUrl, articleTitle:postTitle,
         commentId:'', actorAnonymous:false, actorName, preview:'',
@@ -92,6 +96,7 @@ async function wajdInitializeLikes() {
       return true;
     } catch (error) {
       console.warn('Wajd named like notification:', error);
+      namedNoticeProblem = step + ': ' + String((error && (error.code || error.name)) || 'unknown').slice(0, 40);
       return false;
     }
   }
@@ -178,7 +183,10 @@ async function wajdInitializeLikes() {
       wajdShowLikeToast(liked ? 'شكرًا لإعجابك بهذا المقال' : 'يؤسفنا أنك تراجعت عن إعجابك', !liked);
       if (liked) {
         if (!user.isAnonymous) setDoc(likeIndexRef, { createdAt:serverTimestamp() }).catch(() => {});
-        wajdPublishLikeNotification(count).catch(error => console.warn('Wajd like notification:', error));
+        wajdPublishLikeNotification(count).catch(error => console.warn('Wajd like notification:', error)).finally(() => {
+          // Temporary diagnostic (2026-11-28): remove once named notices are confirmed working.
+          if (namedNoticeProblem) wajdShowLikeToast('شكرًا لإعجابك بهذا المقال (إشعار الاسم ' + namedNoticeProblem + ')', false, 9000);
+        });
       } else {
         if (!user.isAnonymous) {
           deleteDoc(likeIndexRef).catch(() => {});
