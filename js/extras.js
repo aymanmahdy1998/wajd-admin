@@ -9,7 +9,7 @@ const WAJD_EXTRAS_CSS = `
 @media(max-width:1023px){.wajd-home-topics{display:flex}}
 /* v122: a quiet end of article — path box (if any), one action row, one next reading, comments. */
 body.post .hideensa .post-tags,body.post .hideensa .pSh,body.post .hideensa .page-navigation,body.post .wajd-next-reading-note,body.post .wajd-next-secondary{display:none!important}
-body.post .wajd-article-path[data-has-next] ~ .wajd-next-reading{display:none!important}
+body.post .wajd-article-path:not([data-yield]) ~ .wajd-next-reading,body.post .wajd-article-path[data-yield] ~ .wajd-next-reading:not(:has(.wajd-next-primary.is-path)),body.post .wajd-article-path[data-yield]:has(~ .wajd-next-reading .wajd-next-primary.is-path){display:none!important}
 body.post .commentsection ~ .wajd-article-path{margin-top:20px}
 body.post .wajd-like-panel{display:flex!important;flex-direction:row!important;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px!important;padding:14px!important}
 body.post .wajd-like-panel .wajd-reader-action{display:contents}
