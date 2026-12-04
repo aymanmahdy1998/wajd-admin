@@ -2,6 +2,7 @@
    No Firebase reads here. Styles are injected below so the theme only needs the one import line. */
 
 const WAJD_EXTRAS_CSS = `
+.Posts-byCategory article.posts .Short_content.wajd-card-teaser{height:auto!important;font-size:15.5px!important;line-height:1.8!important}
 .wajd-home-topics{display:none;gap:8px;overflow-x:auto;padding:2px 2px 14px;margin:0 0 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .wajd-home-topics::-webkit-scrollbar{display:none}
 .wajd-home-topics a{flex:0 0 auto;padding:8px 14px;border:1px solid var(--wajd-line);border-radius:999px;background:#fffaf5;color:var(--wajd-ink)!important;font:600 13.5px/1.3 Tajawal,sans-serif;text-decoration:none;white-space:nowrap}
@@ -362,6 +363,23 @@ async function wajdExtrasReadingTimes() {
   try { localStorage.setItem(WAJD_RT_KEY, JSON.stringify(store)); } catch (error) {}
 }
 
+/* Cards show the post's hand-written teaser (its search description) instead of the article's first lines.
+   A post missing from teasers.js keeps Blogger's snippet. Q&A cards keep the start of the answer. */
+async function wajdExtrasTeasers() {
+  if (document.body.classList.contains('post') || document.body.classList.contains('wajd-qa-page')) return;
+  const cards = [...document.querySelectorAll('.Posts-byCategory > article.posts[data-post-id]')];
+  if (!cards.length) return;
+  try {
+    const { WAJD_TEASERS } = await import('./teasers.js');
+    cards.forEach(card => {
+      const text = WAJD_TEASERS[card.dataset.postId], box = card.querySelector('.Short_content');
+      if (!text || !box) return;
+      box.textContent = text;
+      box.classList.add('wajd-card-teaser');
+    });
+  } catch (error) { console.warn('Wajd teasers:', error); }
+}
+
 /* The author photo in the article header only has data-src; the theme's lazy loader skips it on desktop. */
 function wajdExtrasAuthorPhoto() {
   document.querySelectorAll('.article-author img[data-src]:not([src]), img.authorPhoto[data-src]:not([src])').forEach(img => {
@@ -459,3 +477,4 @@ try { wajdExtrasFooter(); } catch (error) { console.warn('Wajd footer:', error);
 try { wajdExtrasNotFound(); } catch (error) { console.warn('Wajd 404:', error); }
 wajdExtrasSectionTotal().catch(error => console.warn('Wajd section total:', error));
 wajdExtrasReadingTimes().catch(error => console.warn('Wajd reading times:', error));
+wajdExtrasTeasers();

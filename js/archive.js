@@ -3,6 +3,7 @@
    No Firebase reads: posts come from the public Blogger feed; read marks are applied by core.js. */
 
 const WAJD_ARCHIVE_CSS = `
+.wajd-archive-shell{max-width:760px;margin-inline:auto}
 .wajd-archive-year{cursor:pointer}
 .wajd-archive-year-heading{display:flex;align-items:baseline;justify-content:space-between;gap:16px}
 .wajd-archive-year-heading small{color:var(--wajd-muted);font:600 13.5px Tajawal,sans-serif;unicode-bidi:isolate}
