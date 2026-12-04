@@ -451,13 +451,17 @@ function wajdReadingSetup(){
   const readingToolbar=document.getElementById('wajd-reading-toolbar');
   if(readingToolbar){
     const narrow=window.matchMedia('(max-width:720px)');let toolbarLastY=window.scrollY;
+    // On a phone the bar covered the first lines, so it stays away at the start of a long article
+    // and appears when the reader scrolls back up.
+    const atStart=y=>y<=120&&body.getBoundingClientRect().bottom+y>window.innerHeight*1.5;
+    if(narrow.matches&&atStart(window.scrollY))readingToolbar.classList.add('is-tucked');
     window.addEventListener('scroll',()=>{
       const y=window.scrollY,dy=y-toolbarLastY;if(Math.abs(dy)<6)return;toolbarLastY=y;
       const textEnded=body.getBoundingClientRect().bottom<window.innerHeight;
       const pickerOpen=fontPicker&&fontPicker.classList.contains('is-open');
       // v122: once the article text is well behind, the font tools have no use and only cover the end.
       const pastText=body.getBoundingClientRect().bottom<window.innerHeight*.45;
-      readingToolbar.classList.toggle('is-tucked',narrow.matches&&!pickerOpen&&(pastText||(dy>0&&y>240&&!textEnded)));
+      readingToolbar.classList.toggle('is-tucked',narrow.matches&&!pickerOpen&&(atStart(y)||pastText||(dy>0&&y>240&&!textEnded)));
     },{passive:true});
   }
   const text=(body.innerText||body.textContent||'').trim();

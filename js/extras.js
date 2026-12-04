@@ -138,6 +138,74 @@ function wajdExtrasToast(text) {
   setTimeout(() => toast.remove(), 2200);
 }
 
+function wajdExtrasImageText() {
+  // Screen readers and image search had nothing for article images (empty alt) and «صورة» for the author's photo.
+  if (!document.body.classList.contains('post')) return;
+  const title = String((document.querySelector('.post-title, .entry-title') || {}).textContent || '').trim();
+  document.querySelectorAll('.post-body img').forEach((image, index) => {
+    if (title && !image.alt.trim()) image.alt = index ? title + ' (' + (index + 1) + ')' : title;
+  });
+  document.querySelectorAll('.article-author img.authorPhoto').forEach(image => { image.alt = WAJD_AUTHOR.name; });
+}
+
+/* The selected sentence as a portrait card (WhatsApp status / Instagram size). */
+async function wajdExtrasQuoteCard(quote, title) {
+  const W = 1080, H = 1350, canvas = document.createElement('canvas');
+  canvas.width = W; canvas.height = H;
+  const g = canvas.getContext('2d');
+  const naskh = size => '700 ' + size + 'px "Noto Naskh Arabic", serif';
+  const sans = (weight, size) => weight + ' ' + size + 'px Tajawal, sans-serif';
+  try { await Promise.all([naskh(60), sans(400, 30), sans(700, 36)].map(font => document.fonts.load(font, 'وجد'))); } catch (error) {}
+  g.direction = 'rtl'; g.textAlign = 'center';
+  g.fillStyle = '#faf5ef'; g.fillRect(0, 0, W, H);
+  g.strokeStyle = '#e4d5c6'; g.lineWidth = 3; g.strokeRect(44, 44, W - 88, H - 88);
+  g.fillStyle = '#954d3c'; g.font = naskh(92); g.fillText('وَجْد', W / 2, 200);
+  g.globalAlpha = .2; g.font = naskh(220); g.fillText('”', W - 180, 440); g.globalAlpha = 1;
+
+  const words = quote.split(/\s+/);
+  const wrap = max => {
+    const lines = []; let line = '';
+    words.forEach(word => {
+      const next = line ? line + ' ' + word : word;
+      if (line && g.measureText(next).width > max) { lines.push(line); line = word; } else line = next;
+    });
+    lines.push(line); return lines;
+  };
+  let size = 66, max = W - 250, lines;
+  for (;;) { g.font = naskh(size); lines = wrap(max); if (lines.length * size * 1.85 <= 700 || size <= 28) break; size -= 2; }
+  // Narrow the column while the line count holds, so the last line is not a lonely word.
+  while (max > 300 && wrap(max - 20).length <= lines.length) max -= 20;
+  lines = wrap(max);
+  const height = size * 1.85, top = 660 - lines.length * height / 2 + height * .7;
+  g.fillStyle = '#29231f'; lines.forEach((line, index) => g.fillText(line, W / 2, top + index * height));
+
+  g.fillStyle = '#954d3c'; g.fillRect(W / 2 - 50, 1088, 100, 4);
+  g.fillStyle = '#29231f'; g.font = sans(700, 36); g.fillText(WAJD_AUTHOR.name, W / 2, 1156);
+  g.fillStyle = '#7a6c62'; g.font = sans(400, 30);
+  let source = title;
+  while (source.length > 10 && g.measureText('من «' + source + '…»').width > W - 200) source = source.slice(0, -2);
+  g.fillText('من «' + source + (source === title ? '' : '…') + '»', W / 2, 1208);
+  g.direction = 'ltr'; g.fillText('www.wajd.blog', W / 2, 1262);
+  return new Promise((resolve, reject) => canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error('empty image')), 'image/png'));
+}
+
+/* Phones share the picture; elsewhere (or if sharing fails) it is downloaded. */
+async function wajdExtrasQuoteImage(quote, title) {
+  try {
+    const blob = await wajdExtrasQuoteCard(quote, title);
+    const file = new File([blob], 'wajd-quote.png', { type: 'image/png' });
+    if (window.matchMedia('(pointer: coarse)').matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; }
+      catch (error) { if (error && error.name === 'AbortError') return; }
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob); link.download = file.name;
+    document.body.appendChild(link); link.click(); link.remove();
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    wajdExtrasToast('نُزّلت صورة الاقتباس');
+  } catch (error) { console.warn('Wajd quote image:', error); wajdExtrasToast('تعذّر تجهيز الصورة'); }
+}
+
 function wajdExtrasQuotes() {
   const body = document.querySelector('.post-body');
   if (!body || !document.body.classList.contains('post')) return;
@@ -149,6 +217,7 @@ function wajdExtrasQuotes() {
   const actions = navigator.share
     ? [['share', 'شارك الاقتباس', icon('<path d="M12 3v12M7 8l5-5 5 5M5 14v5h14v-5"/>')], ['copy', 'نسخ', icon('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/>')]]
     : [['telegram', 'تليجرام', icon('<path d="M21 4 3 11l6 2 2 6 3-4 5 4z"/>')], ['whatsapp', 'واتساب', icon('<path d="M4 20l1.4-4A8 8 0 1 1 8 18.6z"/>')], ['copy', 'نسخ الاقتباس', icon('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M4 16V5a1 1 0 0 1 1-1h11"/>')]];
+  actions.splice(actions.length - 1, 0, ['image', 'صورة', icon('<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.6"/><path d="M5 18l5-5 4 4 2-2 3 3"/>')]);
   bar.innerHTML = actions.map(([id, label, svg]) => '<button data-quote-action="' + id + '" type="button">' + svg + '<span>' + label + '</span></button>').join('');
   document.body.appendChild(bar);
 
@@ -165,7 +234,9 @@ function wajdExtrasQuotes() {
     quote = text;
     if (!touch) {
       const rect = selection.getRangeAt(0).getBoundingClientRect();
-      bar.style.left = Math.min(window.innerWidth - 120, Math.max(120, rect.left + rect.width / 2)) + window.scrollX + 'px';
+      bar.classList.add('is-visible'); // measured to keep the whole bar on screen
+      const half = bar.offsetWidth / 2 + 8;
+      bar.style.left = Math.min(window.innerWidth - half, Math.max(half, rect.left + rect.width / 2)) + window.scrollX + 'px';
       bar.style.top = rect.top + window.scrollY - 10 + 'px';
     }
     bar.classList.add('is-visible');
@@ -177,6 +248,7 @@ function wajdExtrasQuotes() {
     const button = event.target.closest('[data-quote-action]'); if (!button) return;
     const action = button.dataset.quoteAction, text = message();
     if (action === 'share') { try { await navigator.share({ text }); } catch (error) {} }
+    else if (action === 'image') await wajdExtrasQuoteImage(quote, String(title()).trim());
     else if (action === 'telegram') window.open('https://t.me/share/url?url=' + encodeURIComponent(url()) + '&text=' + encodeURIComponent(text.replace('\n' + url(), '')), '_blank', 'noopener');
     else if (action === 'whatsapp') window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
     else if (action === 'copy') { try { await navigator.clipboard.writeText(text); wajdExtrasToast('نُسخ الاقتباس مع رابط المقال'); } catch (error) { wajdExtrasToast('تعذّر النسخ'); } }
@@ -377,6 +449,7 @@ async function wajdExtrasSectionTotal() {
 wajdExtrasStyles();
 try { wajdExtrasAuthorPhoto(); } catch (error) {}
 try { wajdExtrasHome(); } catch (error) { console.warn('Wajd home extras:', error); }
+try { wajdExtrasImageText(); } catch (error) { console.warn('Wajd image text:', error); }
 try { wajdExtrasQuotes(); } catch (error) { console.warn('Wajd quote sharing:', error); }
 try { wajdExtrasInstall(); } catch (error) { console.warn('Wajd install:', error); }
 try { wajdExtrasEndOrder(); } catch (error) { console.warn('Wajd end order:', error); }
