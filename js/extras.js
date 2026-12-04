@@ -65,6 +65,7 @@ body.dark-mode .wajd-404 input{background:var(--MinBgColor)}
 .wajd-quote-share button:hover{background:rgba(255,255,255,.12)}
 .wajd-quote-share svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .wajd-quote-share.is-touch{position:fixed;left:50%;bottom:76px;top:auto!important;transform:translateX(-50%)}
+@media(max-width:480px){.wajd-quote-share button{gap:4px;padding:8px 9px;font-size:12px}.wajd-quote-share svg{width:14px;height:14px}}
 .wajd-quote-toast{position:fixed;z-index:10000;left:50%;bottom:130px;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:var(--wajd-ink,#29231f);color:#fff;font:600 13px Tajawal,sans-serif}
 .wajd-install-sheet{position:fixed;inset:0;z-index:10001;display:flex;align-items:flex-end;justify-content:center;background:rgba(20,16,14,.45)}
 .wajd-install-card{width:min(440px,100%);margin:0 0 0;padding:22px 20px 26px;border-radius:20px 20px 0 0;background:#fffaf5;color:var(--wajd-ink);text-align:center;font-family:Tajawal,sans-serif}
