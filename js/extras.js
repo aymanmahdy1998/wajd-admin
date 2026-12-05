@@ -78,6 +78,38 @@ body.dark-mode .wajd-404 input{background:var(--MinBgColor)}
 .wajd-install-card .is-primary{background:var(--wajd-accent);color:#fff;margin-bottom:8px}
 .wajd-install-card .is-quiet{background:none;color:var(--wajd-muted)}
 body.dark-mode .wajd-home-topics a,body.dark-mode .wajd-home-author,body.dark-mode .wajd-install-card{background:var(--MinBgColor)}
+/* Side menu look: brand header, reader tools as tiles, topics as a two-column grid with icons. */
+.sidenav{width:316px!important;max-width:86vw!important}
+.sidenav .wajd-drawer-intro{padding:18px 18px 14px;text-align:center;border-bottom:1px solid var(--wajd-line);background:linear-gradient(180deg,rgba(149,83,64,.09),rgba(149,83,64,0))}
+.sidenav .wajd-drawer-title{display:block;font-size:0}.sidenav .wajd-drawer-title>span{display:none}.sidenav .wajd-drawer-title:after{display:none}
+.sidenav .wajd-drawer-title::before{content:'وَجْد';display:block;font:700 34px/1.5 'Noto Naskh Arabic',serif;color:var(--wajd-accent)}
+.sidenav .wajd-drawer-intro::after{content:'الوَجْد هو الهم الناقع';display:block;font:500 12.5px/1.6 Tajawal,sans-serif;color:var(--wajd-muted)}
+.sidenav .wajd-drawer-signature{display:none}
+.sidenav .wajd-drawer-section-title{display:none}
+@media(max-width:720px){.sidenav .wajd-drawer-reader{display:grid;grid-template-columns:repeat(auto-fit,minmax(56px,1fr));gap:6px;padding:12px 14px 0}}
+.sidenav .wajd-drawer-reader-item{flex-direction:column;justify-content:flex-start;gap:6px;padding:10px 2px!important;border:0!important;border-radius:12px;background:rgba(149,83,64,.07);font-size:11.5px!important;line-height:1.5!important;text-align:center}
+.sidenav .mainmenu{padding:12px 14px 0!important}
+.sidenav .mainmenu ul{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;margin:0!important;padding:0!important;width:100%}
+.sidenav .mainmenu ul>li{display:block!important;width:auto!important;margin:0!important;padding:0!important;min-width:0}
+.sidenav .mainmenu ul>li:nth-child(-n+2){order:-2}
+.sidenav .mainmenu ul::before{content:'الأقسام';order:-1;grid-column:1/-1;margin-top:6px;padding-top:12px;border-top:1px solid var(--wajd-line);font:700 12px/1.6 Tajawal,sans-serif;color:var(--wajd-muted)}
+.sidenav .mainmenu ul>li>a{display:flex!important;align-items:center;justify-content:center;gap:8px;width:100%;height:100%;min-height:46px!important;padding:8px 6px!important;border:1px solid var(--wajd-line)!important;border-radius:12px!important;font-size:14px!important;line-height:1.5!important;text-align:center;white-space:normal;box-shadow:none!important}
+.sidenav .mainmenu ul>li:nth-child(n+3)>a{flex-direction:column;gap:6px;min-height:74px!important;font-size:13.5px!important}
+.sidenav .mainmenu ul>li>a::before{content:'';flex:0 0 auto;width:20px;height:20px;background:var(--wajd-accent);-webkit-mask:var(--wajd-menu-icon) center/contain no-repeat;mask:var(--wajd-menu-icon) center/contain no-repeat;--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3.5h7l4 4V20.5H7zM14 3.5V8h4M10 12h5M10 15.5h5'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a[title="الرئيسية"]::before{--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 11 12 4l8 7M6 9.8V20h12V9.8M10 20v-5h4v5'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a[title="كل الكتابات"]::before{--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 3.5h7l4 4V20.5H7zM14 3.5V8h4M10 12h5M10 15.5h5'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a[title="تأملات"]::before{--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 17.5h6M10 20.5h4M12 3.5a6 6 0 0 0-3.5 10.9c.4.4.5.9.5 1.6h6c0-.7.1-1.2.5-1.6A6 6 0 0 0 12 3.5z'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a[title="دين وروح"]::before{--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19.5 14.5A8 8 0 0 1 9.5 4.5a8 8 0 1 0 10 10zM16.5 4.5v4M14.5 6.5h4'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a[title="سؤال وجواب"]::before{--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H10l-5 4v-4H4zM9.8 8.8a2.3 2.3 0 1 1 3 2.2c-.6.2-.8.6-.8 1.1M12 14h.01'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a[title="سلوك ومجتمع"]::before{--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='9' cy='8.5' r='3'/%3E%3Cpath d='M3.5 19.5c.4-3.3 2.6-5 5.5-5s5.1 1.7 5.5 5M16 6a3 3 0 0 1 0 5.6M17.5 14.8c1.8.7 2.8 2.3 3 4.7'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a[title="نصوص وقصص"]::before{--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4.5 19.5l1-4L16 5a2.1 2.1 0 0 1 3 3L8.500 18.500zM14 7l3 3M12 20h7.5'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a[title="كتب وأدب"]::before{--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 6.5C10 5 7 4.500 3.5 5v13.500c3.500-.5 6.500 0 8.500 1.500 2-1.500 5-2 8.500-1.500V5c-3.500-.5-6.500 0-8.500 1.500zM12 6.5V20'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a[title="سخرية ومفارقات"]::before{--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8.5'/%3E%3Cpath d='M8 14c1 1.7 2.3 2.5 4 2.5s3-.8 4-2.5M8.5 9.5h1.5M14 9.5h1.5'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a[title="مختارات القرّاء"]::before{--wajd-menu-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 2.8C19.500 15.400 12 20 12 20z'/%3E%3C/svg%3E")}
+.sidenav .mainmenu ul>li>a:hover,.sidenav .mainmenu ul>li>a.wajd-active,.sidenav .mainmenu ul>li>a.selected{border-color:var(--wajd-accent)!important;font-weight:700}
+.sidenav .bottommeny{margin-top:16px;padding:14px 14px calc(96px + env(safe-area-inset-bottom,0px));text-align:center;border-top:1px solid var(--wajd-line)}
+.sidenav .bottpage ul,.sidenav .bottsocial ul{justify-content:center!important;display:flex!important;flex-wrap:wrap}
+.sidenav .bottsocial ul{gap:10px;margin-top:0}.sidenav .bottsocial li a{display:flex!important;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--wajd-line)}
 `;
 
 function wajdExtrasStyles() {
@@ -304,7 +336,7 @@ function wajdExtrasInstallEntry() {
   if (!section || row) return;
   row = document.createElement('button');
   row.className = 'wajd-drawer-reader-item'; row.type = 'button'; row.setAttribute('data-wajd-install-entry', '');
-  row.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span>تثبيت وَجْد كتطبيق</span>';
+  row.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M12 8v6M9.5 11.5 12 14l2.5-2.5"/></svg><span>تثبيت كتطبيق</span>';
   row.addEventListener('click', () => { const drawer = document.getElementById('NavM'); if (drawer) drawer.checked = false; wajdExtrasInstallSheet(); });
   section.appendChild(row);
 }
