@@ -11,8 +11,8 @@
   "background_color": "#f7f3ec",
   "theme_color": "#955340",
   "icons": [
-    { "src": "https://aymanmahdy1998.github.io/wajd-admin/icons/wajd-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "https://aymanmahdy1998.github.io/wajd-admin/icons/wajd-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "https://aymanmahdy1998.github.io/wajd-admin/icons/wajd-icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    { "src": "https://aymanmahdy1998.github.io/wajd-admin/icons/wajd-icon-192.png?v=2", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "https://aymanmahdy1998.github.io/wajd-admin/icons/wajd-icon-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "https://aymanmahdy1998.github.io/wajd-admin/icons/wajd-icon-maskable-512.png?v=2", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ]
 }
