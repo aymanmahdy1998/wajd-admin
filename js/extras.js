@@ -110,6 +110,26 @@ body.dark-mode .wajd-home-topics a,body.dark-mode .wajd-home-author,body.dark-mo
 .sidenav .bottommeny{margin-top:16px;padding:14px 14px calc(96px + env(safe-area-inset-bottom,0px));text-align:center;border-top:1px solid var(--wajd-line)}
 .sidenav .bottpage ul,.sidenav .bottsocial ul{justify-content:center!important;display:flex!important;flex-wrap:wrap}
 .sidenav .bottsocial ul{gap:10px;margin-top:0}.sidenav .bottsocial li a{display:flex!important;align-items:center;justify-content:center;width:38px;height:38px;border-radius:50%;border:1px solid var(--wajd-line)}
+/* Phone top bar: thinner, larger touch targets, and out of the way while reading an article. */
+@media(max-width:720px){
+body header.sp-header#sp-header{height:60px!important;margin-bottom:16px!important}
+body #sp-header .HeaderBg,body #sp-header.wajd-compact .HeaderBg{height:60px!important;transition:transform .25s ease,box-shadow .25s ease}
+body #sp-header .HeaderBOT .HBOTC,body #sp-header.wajd-compact .HeaderBOT .HBOTC{height:60px!important;grid-template-rows:60px}
+body #sp-header #logo,body #sp-header.wajd-compact #logo{height:60px!important;width:100px!important}
+body #sp-header #logo .wajd-word,body #sp-header.wajd-compact #logo .wajd-word{font-size:29px!important;line-height:1.35!important;padding-top:0!important}
+body #sp-header #logo .wajd-author{line-height:1.3!important}
+body #sp-header .HeaderBOT .open.nav1{width:40px;height:40px}
+body #sp-header .wajd-reader-tools{gap:0}
+body #sp-header .wajd-reader-tools .wajd-account-open,body #sp-header .wajd-reader-tools .wajd-notifications-open,body #sp-header .wajd-reader-tools #clicksearch{width:40px!important;height:40px!important}
+body #sp-header .wajd-reader-tools svg{width:21px!important;height:21px!important}
+body #sp-header .wajd-reader-tools .wajd-account-open img{width:30px;height:30px}
+body #sp-header.wajd-header-away .HeaderBg{transform:translateY(-100%);box-shadow:none!important}
+}
+@media(max-width:359px){
+body #sp-header #logo,body #sp-header.wajd-compact #logo{width:80px!important}
+body #sp-header .HeaderBOT .open.nav1{width:36px;height:36px}
+body #sp-header .wajd-reader-tools .wajd-account-open,body #sp-header .wajd-reader-tools .wajd-notifications-open,body #sp-header .wajd-reader-tools #clicksearch{width:35px!important;height:35px!important}
+}
 `;
 
 function wajdExtrasStyles() {
@@ -497,6 +517,25 @@ async function wajdExtrasSectionTotal() {
   title.appendChild(note);
 }
 
+// On phones the top bar slides away while reading down an article and returns on the first scroll up.
+function wajdExtrasHeaderAway() {
+  const header = document.getElementById('sp-header');
+  if (!header || !document.body.classList.contains('post')) return;
+  const phone = window.matchMedia('(max-width: 720px)');
+  let last = window.scrollY, waiting = false;
+  const update = () => {
+    waiting = false;
+    const y = window.scrollY, moved = y - last;
+    // Near the top, on wider screens, or with a header panel open, the bar always shows.
+    if (!phone.matches || y < 140 || header.querySelector('[aria-expanded="true"]')) header.classList.remove('wajd-header-away');
+    else if (Math.abs(moved) < 8) return;
+    else header.classList.toggle('wajd-header-away', moved > 0);
+    last = y;
+  };
+  window.addEventListener('scroll', () => { if (!waiting) { waiting = true; requestAnimationFrame(update); } }, { passive: true });
+  header.addEventListener('focusin', () => header.classList.remove('wajd-header-away'));
+}
+
 wajdExtrasStyles();
 try { wajdExtrasAuthorPhoto(); } catch (error) {}
 try { wajdExtrasHome(); } catch (error) { console.warn('Wajd home extras:', error); }
@@ -504,6 +543,7 @@ try { wajdExtrasImageText(); } catch (error) { console.warn('Wajd image text:', 
 try { wajdExtrasQuotes(); } catch (error) { console.warn('Wajd quote sharing:', error); }
 try { wajdExtrasInstall(); } catch (error) { console.warn('Wajd install:', error); }
 try { wajdExtrasEndOrder(); } catch (error) { console.warn('Wajd end order:', error); }
+try { wajdExtrasHeaderAway(); } catch (error) { console.warn('Wajd top bar:', error); }
 try { wajdExtrasShareButton(); } catch (error) { console.warn('Wajd share button:', error); }
 try { wajdExtrasFooter(); } catch (error) { console.warn('Wajd footer:', error); }
 try { wajdExtrasNotFound(); } catch (error) { console.warn('Wajd 404:', error); }
