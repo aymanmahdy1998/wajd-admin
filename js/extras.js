@@ -130,6 +130,13 @@ body #sp-header #logo,body #sp-header.wajd-compact #logo{width:80px!important}
 body #sp-header .HeaderBOT .open.nav1{width:36px;height:36px}
 body #sp-header .wajd-reader-tools .wajd-account-open,body #sp-header .wajd-reader-tools .wajd-notifications-open,body #sp-header .wajd-reader-tools #clicksearch{width:35px!important;height:35px!important}
 }
+/* Logo in Ruqaa; search sits beside the menu button so both sides of the top bar carry weight. */
+body #sp-header #logo .wajd-word,body #sp-header.wajd-compact #logo .wajd-word,.sidenav .wajd-drawer-title::before{font-family:'Aref Ruqaa','Noto Naskh Arabic',serif!important;font-weight:700!important}
+@media(max-width:720px){body #sp-header #logo .wajd-word,body #sp-header.wajd-compact #logo .wajd-word{font-size:37px!important;line-height:1.15!important}}
+@media(min-width:721px){body #sp-header #logo .wajd-word,body #sp-header.wajd-compact #logo .wajd-word{font-size:43px!important;line-height:1.2!important}}
+.sidenav .wajd-drawer-title::before{font-size:42px!important}
+@media(max-width:992px){body #sp-header .wajd-reader-tools #clicksearch{position:absolute!important;right:44px;top:50%;margin:0!important;transform:translateY(-50%)}}
+@media(min-width:993px){body #sp-header.wajd-compact .wajd-reader-tools #clicksearch{position:absolute!important;right:46px;top:50%;margin:0!important;transform:translateY(-50%)}}
 `;
 
 function wajdExtrasStyles() {
@@ -536,7 +543,16 @@ function wajdExtrasHeaderAway() {
   header.addEventListener('focusin', () => header.classList.remove('wajd-header-away'));
 }
 
+// The Ruqaa face for the logo only: the request carries just the three letters of «وَجْد», so it is tiny.
+function wajdExtrasLogoFont() {
+  const link = document.createElement('link');
+  link.rel = 'stylesheet';
+  link.href = 'https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@700&display=swap&text=' + encodeURIComponent('وَجْد');
+  document.head.appendChild(link);
+}
+
 wajdExtrasStyles();
+wajdExtrasLogoFont();
 try { wajdExtrasAuthorPhoto(); } catch (error) {}
 try { wajdExtrasHome(); } catch (error) { console.warn('Wajd home extras:', error); }
 try { wajdExtrasImageText(); } catch (error) { console.warn('Wajd image text:', error); }
