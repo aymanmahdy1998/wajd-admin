@@ -577,3 +577,7 @@ try { wajdExtrasNotFound(); } catch (error) { console.warn('Wajd 404:', error); 
 wajdExtrasSectionTotal().catch(error => console.warn('Wajd section total:', error));
 wajdExtrasReadingTimes().catch(error => console.warn('Wajd reading times:', error));
 wajdExtrasTeasers();
+// «سؤال وجواب»: its own look, loaded only on the section and its answers.
+if (document.body.classList.contains('wajd-qa-page') || document.querySelector('article.wajd-qa-article')) {
+  import('./qa.js').then(module => module.wajdQa(WAJD_AUTHOR.photo)).catch(error => console.warn('Wajd Q&A:', error));
+}
