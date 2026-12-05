@@ -578,6 +578,8 @@ wajdExtrasSectionTotal().catch(error => console.warn('Wajd section total:', erro
 wajdExtrasReadingTimes().catch(error => console.warn('Wajd reading times:', error));
 wajdExtrasTeasers();
 // «سؤال وجواب»: its own look, loaded only on the section and its answers.
-if (document.body.classList.contains('wajd-qa-page') || document.querySelector('article.wajd-qa-article')) {
+// On an answer the theme adds its Q&A classes after this module runs, so look at the post's label instead.
+if (document.body.classList.contains('wajd-qa-page')
+  || document.querySelector('article.wajd-qa-article, article.post-amp .wajd-post-label[data-wajd-label="إجابات تللينوم"]')) {
   import('./qa.js').then(module => module.wajdQa(WAJD_AUTHOR.photo)).catch(error => console.warn('Wajd Q&A:', error));
 }

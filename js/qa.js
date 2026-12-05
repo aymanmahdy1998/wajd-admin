@@ -71,8 +71,9 @@ function list(photo) {
 }
 
 function post(photo) {
+  if (!document.body.classList.contains('post')) return true;
   const article = document.querySelector('article.wajd-qa-article');
-  if (!article) return true;
+  if (!article) return false; // the theme has not marked the answer yet
   const heading = article.querySelector('.wajd-qa-answer-heading');
   if (!heading) return false; // the theme has not arranged the page yet
   const mark = heading.querySelector('.wajd-qa-answer-mark');
