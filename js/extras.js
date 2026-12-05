@@ -137,6 +137,15 @@ body #sp-header #logo .wajd-word,body #sp-header.wajd-compact #logo .wajd-word,.
 .sidenav .wajd-drawer-title::before{font-size:42px!important}
 @media(max-width:992px){body #sp-header .wajd-reader-tools #clicksearch{position:absolute!important;right:44px;top:50%;margin:0!important;transform:translateY(-50%)}}
 @media(min-width:993px){body #sp-header.wajd-compact .wajd-reader-tools #clicksearch{position:absolute!important;right:46px;top:50%;margin:0!important;transform:translateY(-50%)}}
+/* Footer wordmark in the logo's Ruqaa; readable search labels; a quiet «عن وَجْد» page; compact Q&A buttons. */
+.wajd-footer .wajd-footer-logo{font-family:'Aref Ruqaa','Noto Naskh Arabic',serif!important;font-weight:700!important;font-size:42px!important;line-height:1.35!important}
+.wajd-search-content .wajd-search-label{color:var(--wajd-accent)!important;opacity:1!important;font-size:11.5px!important;font-weight:700!important}
+body.wajd-about-page .article-author,body.wajd-about-page #wajd-comments{display:none!important}
+@media(max-width:720px){
+.wajd-qa-card-actions{display:flex!important;flex-direction:row!important;align-items:stretch!important;gap:8px!important}
+.wajd-qa-card-actions .wajd-qa-read{flex:1 1 auto!important;width:auto!important;margin:0!important}
+.wajd-qa-card-actions .wajd-qa-share{flex:0 0 auto!important;width:auto!important;margin:0!important;padding-inline:16px!important}
+}
 `;
 
 function wajdExtrasStyles() {
@@ -553,6 +562,8 @@ function wajdExtrasLogoFont() {
 
 wajdExtrasStyles();
 wajdExtrasLogoFont();
+// «عن وَجْد» is an introduction, not an article: no date or comment box there.
+if (location.pathname === '/p/about-us.html') document.body.classList.add('wajd-about-page');
 try { wajdExtrasAuthorPhoto(); } catch (error) {}
 try { wajdExtrasHome(); } catch (error) { console.warn('Wajd home extras:', error); }
 try { wajdExtrasImageText(); } catch (error) { console.warn('Wajd image text:', error); }
