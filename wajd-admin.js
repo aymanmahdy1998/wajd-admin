@@ -905,8 +905,12 @@ function wajdAdminFollowAnalyze(rows, now) {
     everyone.add(d.userId);
     if (!wajdAdminJourneyIsArticle(d)) return;
     const engaged = wajdAdminJourneyEngaged(d), key = wajdAdminJourneyArticleKey(d);
-    if (!articles.has(key)) articles.set(key, { key, title:d.pageTitle, url:d.pageUrl, visits:0, readers:new Set(), engaged:new Set(), ended:new Set(), reading:0 });
+    if (!articles.has(key)) {
+      const post = wajdAdminData.postsById && wajdAdminData.postsById.get(key);
+      articles.set(key, { key, title:d.pageTitle, url:d.pageUrl, visits:0, readers:new Set(), engaged:new Set(), ended:new Set(), first7:new Set(), reading:0, pub:Date.parse(post && post.published && post.published.$t || '') || 0 });
+    }
     const item = articles.get(key);
+    if (item.pub && at >= item.pub && at - item.pub <= 7 * DAY) item.first7.add(d.userId);
     item.visits++; item.readers.add(d.userId); item.reading += Number(d.readingSeconds) || 0;
     if (engaged) item.engaged.add(d.userId);
     if (d.reachedEnd === true) item.ended.add(d.userId);
@@ -960,12 +964,18 @@ function wajdAdminFollowHtml() {
   const rowsHtml = list.map(item => {
     const stat = data.articles.get(item.id), readers = stat ? stat.readers.size : 0, engaged = stat ? stat.engaged.size : 0, ended = stat ? stat.ended.size : 0;
     const avg = stat && stat.visits ? wajdAdminDuration(stat.reading / stat.visits) : '—';
-    return '<tr><th scope="row"><a href="' + e(wajdAdminSafeUrl(item.url)) + '" target="_blank" rel="noopener">' + e(item.title) + '</a><br/><small>' + e(dateLabel(item.at)) + '</small></th><td>' + n(readers) + '</td><td>' + n(engaged) + '</td><td>' + n(ended) + '</td><td>' + e(avg) + '</td><td>' + n(A.likeMap.get(item.id) || 0) + '</td><td>' + n(A.commentMap.get(item.id) || 0) + '</td><td>' + n(A.saveMap.get(item.id) || 0) + '</td><td>' + n(A.viewMap.get(item.id) || 0) + '</td></tr>';
+    const rate = readers >= 10 ? Math.round(engaged / readers * 100) : -1;
+    const rateText = rate >= 0 ? n(rate) + '٪' : '—';
+    const first7 = item.at && item.at >= (state.cutoff || 0) ? n(stat ? stat.first7.size : 0) : '—';
+    return '<tr><th scope="row"><a href="' + e(wajdAdminSafeUrl(item.url)) + '" target="_blank" rel="noopener">' + e(item.title) + '</a><br/><small>' + e(dateLabel(item.at)) + '</small></th><td>' + n(readers) + '</td><td>' + first7 + '</td><td>' + n(engaged) + '</td><td>' + rateText + '</td><td>' + n(ended) + '</td><td>' + e(avg) + '</td><td>' + n(A.likeMap.get(item.id) || 0) + '</td><td>' + n(A.commentMap.get(item.id) || 0) + '</td><td>' + n(A.saveMap.get(item.id) || 0) + '</td><td>' + n(A.viewMap.get(item.id) || 0) + '</td></tr>';
   }).join('');
-  const heads = ['المقال', 'فتحوه', 'قرؤوه فعلًا', 'وصلوا للنهاية', 'متوسط القراءة', 'إعجاب', 'تعليق', 'حفظ', 'مشاهدات كل الوقت'];
-  const table = '<section class="wj-panel wj-wide"><h4>المقالات من الأحدث</h4><p>الأعمدة من «فتحوه» إلى «متوسط القراءة» عن ' + rangeLabel + '؛ والإعجاب والتعليق والحفظ والمشاهدات عن كل الوقت. المقال المنشور من أيام قليلة يُقارَن بنفسه لا بمقال عمره شهور.</p><div class="wj-table-wrap" tabindex="0" role="region" aria-label="أداء المقالات"><table><thead><tr>' + heads.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div></section>';
+  const heads = ['المقال', 'فتحوه', 'منهم في أول ٧ أيام', 'قرؤوه فعلًا', 'نسبة القراءة', 'وصلوا للنهاية', 'متوسط القراءة', 'إعجاب', 'تعليق', 'حفظ', 'مشاهدات كل الوقت'];
+  const table = '<section class="wj-panel wj-wide"><h4>المقالات من الأحدث</h4><p>الأعمدة من «فتحوه» إلى «متوسط القراءة» عن ' + rangeLabel + '؛ والإعجاب والتعليق والحفظ والمشاهدات عن كل الوقت. «منهم في أول ٧ أيام» = من فتحه خلال أسبوع من نشره (للمقالات المنشورة داخل الفترة فقط)، وهو المقياس العادل لمقارنة مقال جديد بآخر. «نسبة القراءة» لا تظهر إلا لما يفتحه ١٠ متصفحات فأكثر، لأن النسبة من عدد أقل تضلّل.</p><div class="wj-table-wrap" tabindex="0" role="region" aria-label="أداء المقالات"><table><thead><tr>' + heads.map(h => '<th scope="col">' + h + '</th>').join('') + '</tr></thead><tbody>' + rowsHtml + '</tbody></table></div></section>';
+  const monthAgo = now - 14 * 86400000;
+  const repost = Array.from(data.articles.values()).filter(a => a.pub && a.pub < monthAgo && a.readers.size >= 3 && a.readers.size <= 15 && a.ended.size / a.readers.size >= 0.6 && wajdAdminData.postsById.has(a.key)).sort((a, b) => (b.ended.size / b.readers.size) - (a.ended.size / a.readers.size) || b.readers.size - a.readers.size).slice(0, 5);
+  const repostPanel = '<section class="wj-panel wj-wide"><h4>تستحق إعادة نشرها في القناة</h4><p>مقالات أقدم من أسبوعين، من فتحها وصل أغلبهم لنهايتها، لكن عدد من فتحها قليل. فالأرجح أنها لم تصل لجمهور كافٍ، وإعادة مشاركتها قد تكسب لك قرّاء بلا كتابة جديدة.</p>' + (repost.length ? '<div class="wj-ranked">' + repost.map(a => '<div><strong><a href="' + e(wajdAdminSafeUrl(a.url)) + '" target="_blank" rel="noopener">' + e(a.title) + '</a></strong><span>' + n(a.ended.size) + ' من ' + n(a.readers.size) + '</span><small>وصلوا للنهاية من فتحوه خلال ' + rangeLabel + '</small></div>').join('') + '</div>' : '<p>لا مقال مطابق الآن، وهذا طبيعي مع قلة البيانات.</p>') + '</section>';
   const sources = '<section class="wj-panel wj-wide"><h4>من أين يأتون؟</h4><p>أغلب الداخلين من القناة يظهرون «دخول مباشر»، لأن تطبيق تيليجرام لا يرسل اسم مصدره دائمًا. لتسجيلهم باسم «Telegram» ضع <bdi dir="ltr">?utm_source=telegram</bdi> في آخر رابط المقال عند نشره في القناة، مثال: <bdi dir="ltr">https://www.wajd.blog/2026/12/post.html?utm_source=telegram</bdi></p>' + (sourceData.sources.length ? '<div class="wj-ranked">' + sourceData.sources.map(s => '<div><strong>' + e(wajdAdminAudienceSource(s.source)) + '</strong><span>' + n(s.sessions) + ' جلسة</span><small>' + n(s.readers) + ' متصفحًا</small></div>').join('') + '</div>' : '') + '</section>';
-  return header + error + coverage + kpis + '<div class="wj-grid">' + chart + table + sources + '</div>' + more;
+  return header + error + coverage + kpis + '<div class="wj-grid">' + chart + table + repostPanel + sources + '</div>' + more;
 }
 
 function wajdAdminReadersHtml() {
